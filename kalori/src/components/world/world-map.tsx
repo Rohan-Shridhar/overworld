@@ -1,9 +1,11 @@
 import {
   Map as MapLibreMap,
+  setWorkerUrl,
   type GeoJSONSource,
   type MapLayerMouseEvent,
   type MapMouseEvent,
 } from 'maplibre-gl';
+import mapLibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { Maximize2, Minus, Plus } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -28,6 +30,8 @@ interface WorldMapProps {
 const COUNTRIES_SOURCE = 'countries';
 const PROVINCES_SOURCE = 'provinces';
 const OCEAN_COLOUR = '#070b11';
+
+setWorkerUrl(mapLibreWorkerUrl);
 
 const EMPTY_COLLECTION = { type: 'FeatureCollection', features: [] };
 
@@ -140,8 +144,10 @@ export function WorldMap({
         id: 'country-selected',
         type: 'line',
         source: COUNTRIES_SOURCE,
-        filter: ['==', ['feature-state', 'selected'], true],
-        paint: { 'line-color': '#e6c05a', 'line-width': 2.2 },
+        paint: {
+          'line-color': '#e6c05a',
+          'line-width': ['case', ['boolean', ['feature-state', 'selected'], false], 2.2, 0],
+        },
       });
 
       // Province boundaries only draw once the camera is close enough to read them.

@@ -18,10 +18,14 @@ export interface SocketConnection {
  */
 export function useSocketConnection(): SocketConnection {
   const socketRef = useRef<Socket | null>(null);
-  const [status, setStatus] = useState<RealtimeStatus>('connecting');
+  const [status, setStatus] = useState<RealtimeStatus>(
+    import.meta.env.DEV ? 'connecting' : 'disconnected',
+  );
   const [hello, setHello] = useState<SystemHelloPayload | null>(null);
 
   useEffect(() => {
+    if (!import.meta.env.DEV) return;
+
     const socket = createSocketClient();
     socketRef.current = socket;
 
