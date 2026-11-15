@@ -1,22 +1,38 @@
-import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { resolve } from "node:path"
+import tailwindcss from "@tailwindcss/vite"
+import react from "@vitejs/plugin-react"
+import { defineConfig } from "vitest/config"
 
-// https://vite.dev/config/
+import { API_BASE_PATH, SOCKET_PATH } from "./src/config/app.config.ts"
+import { CLIENT_DEV_PORT, SERVER_ORIGIN } from "./src/config/dev-server.config.ts"
+
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), tailwindcss()],
+  resolve: {
+    alias: {
+      "@": resolve(import.meta.dirname, "./src"),
+    },
+  },
   server: {
-    // Development only: the frontend calls relative `/api` paths, which Vite
-    // forwards to the Express server. In production the same paths are served
-    // by the Vercel API function, so no base URL or env var is needed.
+    port: CLIENT_DEV_PORT,
+    strictPort: false,
     proxy: {
-      '/api': {
-        target: 'http://localhost:5000',
-        changeOrigin: false,
+      [API_BASE_PATH]: {
+        target: SERVER_ORIGIN,
+        changeOrigin: true,
       },
-      '/socket.io': {
-        target: 'http://localhost:5000',
+      [SOCKET_PATH]: {
+        target: SERVER_ORIGIN,
+        changeOrigin: true,
         ws: true,
       },
     },
+  },
+  test: {
+    environment: "jsdom",
+    setupFiles: ["./src/test/setup.ts"],
+    include: ["src/**/*.test.{ts,tsx}"],
+    css: false,
+    restoreMocks: true,
   },
 })
